@@ -21,11 +21,11 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import { ChoiceRail } from '../components/Interaction';
-import { ArrowRight, ArrowUp, BookOpen, Check, Search, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Dialog, ErrorNotice } from '../components/ui';
-import { lessonAttempts, openLesson, type Course, type Hit, type Lesson } from '../types';
+import { openLesson, type Course, type Hit, type Lesson } from '../types';
 const glyphs: Record<string, typeof Braces> = {
   G01: ShieldCheck,
   G02: Boxes,
@@ -85,7 +85,6 @@ export function SearchResults({ close }: { close: () => void }) {
       <input
         type="search"
         aria-label="检索知识片段"
-        placeholder="搜索知识点…"
         autoFocus
         value={query}
         maxLength={500}
@@ -171,7 +170,7 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
     try {
       const [hit] = await api<Hit[]>('/search?q=' + encodeURIComponent(intent.trim()));
       if (hit) setOutline(items.find((l) => l.code === hit.code));
-      else setError('未找到相关章节，请输入泛型知识点或章节编号。');
+      else setError('未找到相关章节');
     } catch (e) {
       setError((e as Error).message);
     }
@@ -200,7 +199,6 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
                 value={intent}
                 rows={1}
                 maxLength={500}
-                placeholder="输入学习目标…"
                 onChange={(e) => {
                   setIntent(e.target.value);
                   setManual('');
@@ -239,7 +237,6 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
               <div className="composer-toolbar">
                 <div />
                 <div>
-                  {intent.trim() && <small>查看大纲</small>}
                   <button
                     className="composer-send"
                     aria-label="查看学习大纲"
@@ -264,7 +261,6 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
             <div className="next-action">
               <Landscape />
               <div>
-                <small>建议下一步</small>
                 <h3>
                   {next.code} · {next.title}
                 </h3>
@@ -278,20 +274,7 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
       )}
       <section className="course-catalog" aria-label="课程章节">
         <div className="section-heading">
-          <div>
-            {catalog ? <h1>我的课堂</h1> : <h2>课程章节</h2>}
-            <p>
-              已读 {course.read.length} / {items.length} 节{' '}
-              <span>
-                {' '}
-                ·{' '}
-                {
-                  items.filter((l) => lessonAttempts(course, l).some((a) => a.score === 100)).length
-                }{' '}
-                节有答对记录
-              </span>
-            </p>
-          </div>
+          <div>{catalog ? <h1>我的课堂</h1> : <h2>课程章节</h2>}</div>
           <div className="catalog-tools">
             <button
               className="toggle-index icon-button"
@@ -310,7 +293,6 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
               <input
                 type="search"
                 aria-label="搜索课程章节"
-                placeholder="搜索知识点…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -337,8 +319,6 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
                 (line) =>
                   line.includes('<') && !line.startsWith('//') && !line.startsWith('import'),
               );
-            const read = course.read.includes(item.code);
-            const latest = lessonAttempts(course, item)[0];
             return (
               <article key={item.code} className={'course-card cover-' + (index % 6)}>
                 <button
@@ -352,30 +332,12 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
                   <span className="chapter-code">{item.code}</span>
                   <span className="chapter-copy">
                     <strong>{item.title}</strong>
-                    <span>{item.card.title}</span>
                   </span>
                   <span className="chapter-snippet">
                     {previewCode && (
                       <code>
                         <Syntax source={previewCode} />
                       </code>
-                    )}
-                  </span>
-                  <span className="chapter-count">{item.exercises.length} 道练习</span>
-                  <span className="chapter-state" data-read={read}>
-                    {latest ? (
-                      latest.score === 100 ? (
-                        <>
-                          <Check size={14} />
-                          已答对
-                        </>
-                      ) : (
-                        '待订正'
-                      )
-                    ) : read ? (
-                      '已读'
-                    ) : (
-                      '待学习'
                     )}
                   </span>
                   <ArrowRight className="chapter-enter" size={16} />
@@ -404,16 +366,13 @@ export function Home({ course, catalog }: { course: Course; catalog: boolean }) 
             <div className="outline-heading">
               <h2>{outline.title}</h2>
             </div>
-            <p className="muted">{outline.summary}</p>
             <ol>
               {[...items.filter((l) => outline.prerequisites.includes(l.code)), outline].map(
                 (l, i) => (
                   <li key={l.code}>
                     <span className="outline-number">0{i + 1}</span>
-                    <span className="soft-tag">{l === outline ? '本节' : '先回顾'}</span>
                     <div className="outline-copy">
                       <strong>{l.card.title}</strong>
-                      <p>{l.summary}</p>
                     </div>
                   </li>
                 ),

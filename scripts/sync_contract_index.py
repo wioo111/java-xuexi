@@ -6,8 +6,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 src = root / "backend/src/main/java/io/typeforge"
 notes = {
-    "auth/register": ("username, password", "注册学习账号"),
-    "auth/session": ("username, password", "登录并建立会话"),
+    "auth/session": ("username, password", "固定演示账号登录"),
     "auth/logout": ("{}", "退出会话"),
     "course": ("无", "当前学员、版本、课文、来源、无答案的题目、阅读及作答记录"),
     "search": ("q", "按 BM25 得分返回至多五条知识片段"),
@@ -22,7 +21,7 @@ for file in src.glob("*Controller.java"):
 if routes.keys() != notes.keys():
     raise SystemExit("接口清单与实现不符")
 
-lines = ["# 课程接口", "", "前缀为 /api/v1。浏览器使用同源会话，POST 发送 JSON。登录、注册之外的课程请求由服务端确定学员编号。", "",
+lines = ["# 课程接口", "", "前缀为 /api/v1。浏览器使用同源会话，POST 发送 JSON。登录之外的课程请求由服务端确定学员编号。", "",
          "|方法|路径|参数|返回或用途|", "|---|---|---|---|"]
 for route, (args, description) in notes.items():
     lines.append(f"|{routes[route]}|{route}|{args}|{description}|")

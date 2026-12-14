@@ -77,7 +77,7 @@ export function Progress({ course, lesson }: { course: Course; lesson?: Lesson }
             </table>
           </div>
         ) : (
-          <p className="muted">还没有作答记录。</p>
+          <p>暂无记录</p>
         )}
       </section>
     </>

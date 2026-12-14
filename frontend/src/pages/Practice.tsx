@@ -38,10 +38,6 @@ export function Question({
   const complete = q.kind === 'COMPLETION';
   return (
     <article className="question-card">
-      <div className="row spread">
-        <span className="badge">{complete ? '代码补全' : '单选题'}</span>
-        <small className="muted">难度 {q.difficulty}</small>
-      </div>
       <h2 className="question-prompt">{q.prompt.split('\n')[0]}</h2>
       <form
         onSubmit={(e) => {
@@ -57,7 +53,6 @@ export function Question({
             <Field label="代码补全答案">
               <input
                 value={answer}
-                placeholder="填写空缺的 Java 关键字"
                 required
                 maxLength={64}
                 disabled={busy}
@@ -104,9 +99,8 @@ export function Question({
         >
           <div className="row spread">
             <h3>
-              <CheckCircle2 size={20} /> 服务端反馈
+              <CheckCircle2 size={20} /> 作答结果
             </h3>
-            <span className="badge">已判分</span>
           </div>
           <p className="score">
             {result.score}

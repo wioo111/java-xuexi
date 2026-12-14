@@ -6,20 +6,11 @@ export function ErrorNotice({ error }: { error: string }) {
     </p>
   ) : null;
 }
-export function Field({
-  label,
-  children,
-  hint,
-}: {
-  label: string;
-  children: ReactNode;
-  hint?: string;
-}) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="field">
       <span>{label}</span>
       {children}
-      {hint && <small>{hint}</small>}
     </label>
   );
 }

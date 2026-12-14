@@ -2,6 +2,8 @@
 *.pptx binary
 *.docx binary
 *.pdf binary
+*.zip binary
+提交包 export-ignore
 database/V*.sql export-ignore
 database/migrations.lock.json export-ignore
 .gitattributes export-ignore

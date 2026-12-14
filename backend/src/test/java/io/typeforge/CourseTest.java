@@ -5,6 +5,8 @@ import java.net.URI;
 import java.net.http.*;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -29,15 +31,22 @@ class CourseTest {
         return res.body().isEmpty() ? null : json.readTree(res.body());
     }
 
-    private void student(String name) throws Exception {
-        var data = Map.of("username",name,"password","test-only-12345");
-        call("auth/register",data,200);
-        call("auth/session",data,200);
+    @Autowired JdbcTemplate db;
+
+    @BeforeEach void resetDemo() {
+        db.update("DELETE FROM tf_attempt");
+        db.update("DELETE FROM tf_reading");
+        db.update("DELETE FROM tf_student");
+    }
+
+    private void login() throws Exception {
+        var result = call("auth/session", Map.of("username","111","password","111"),200);
+        assertEquals("111", result.get("username").asString());
     }
 
     @Test void courseAndReading() throws Exception {
         call("course",null,401);
-        student("reader");
+        login();
         var course=call("course",null,200);
         assertEquals(16,course.get("lessons").size());
         assertEquals(10,course.get("sources").size());
@@ -57,7 +66,7 @@ class CourseTest {
     }
 
     @Test void gradeAndRetain() throws Exception {
-        student("practice");
+        login();
         call("attempts",Map.of("exercise","P12","revision",1,"answer","Z"),400);
         call("attempts",Map.of("exercise","P12","revision",2,"answer","A"),409);
         for(String[] row:new String[][]{{"P12","A","0"},{"P21","B","100"},{"C12","extends","0"},{"C12"," super ","100"}}){
@@ -69,19 +78,27 @@ class CourseTest {
     }
 
     @Test void isolateRecordsAndTutor() throws Exception {
-        student("owner");
+        login();
         var a=call("attempts",Map.of("exercise","P12","revision",1,"answer","A"),200);
         var ask=Map.of("lesson","G12","question","错因","attemptId",a.at("/attempts/0/id").asLong());
         assertTrue(call("tutor",ask,200).get("text").asString().contains("List<Object>"));
         call("auth/logout",Map.of(),200);
         call("course",null,401);
-        student("different");
-        assertTrue(call("course",null,200).get("attempts").isEmpty());
-        call("tutor",ask,404);
+        call("auth/session",Map.of("username","111","password","11"),401);
+        call("auth/session",Map.of("username","11","password","111"),401);
+        call("auth/register",Map.of("username","other","password","111"),404);
+        login();
+        assertEquals(1,call("course",null,200).get("attempts").size());
+        db.update("INSERT INTO tf_student(username,password_hash) VALUES ('other','unused')");
+        db.update("INSERT INTO tf_attempt(student_id,exercise,revision,answer,score) " +
+            "SELECT id,'P12',1,'B',100 FROM tf_student WHERE username='other'");
+        var other = db.queryForObject("SELECT MAX(id) FROM tf_attempt", Long.class);
+        assertEquals(1,call("course",null,200).get("attempts").size());
+        call("tutor",Map.of("lesson","G12","question","错因","attemptId",other),404);
     }
 
     @Test void searchAndExplainFallback() throws Exception {
-        student("search");
+        login();
         assertEquals("G12",call("search?q=PECS",null,200).at("/0/code").asString());
         assertTrue(call("search?q=astronomy",null,200).isEmpty());
         var reply=call("tutor",Map.of("lesson","G06","question","PECS"),200);

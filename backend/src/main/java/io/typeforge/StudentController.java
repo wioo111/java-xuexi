@@ -2,7 +2,6 @@ package io.typeforge;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -17,6 +16,8 @@ import org.springframework.web.server.ResponseStatusException;
 final class StudentController {
     record Credentials(String username, String password) {}
     record Student(long id, String username) {}
+    private static final String DEMO_USER = "111";
+    private static final String DEMO_PASSWORD = "111";
     private final JdbcTemplate db;
     private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder();
 
@@ -27,32 +28,35 @@ final class StudentController {
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请先登录");
     }
 
-    @PostMapping(value = "/auth/register", consumes = "application/json")
-    void register(@RequestBody Credentials input) {
-        String name = input.username(), pwd = input.password();
-        if (name == null || !name.matches("[a-z0-9][a-z0-9_.-]{2,63}") || pwd == null ||
-            pwd.isBlank() || pwd.length() < 12 || pwd.getBytes(StandardCharsets.UTF_8).length > 72)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请核对用户名和密码长度");
-        try {
-            db.update("INSERT INTO tf_student(username,password_hash) VALUES (?,?)", name, passwords.encode(pwd));
-        } catch (DuplicateKeyException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "这个用户名已被注册");
-        }
-    }
-
     @PostMapping(value = "/auth/session", consumes = "application/json")
     Student login(@RequestBody Credentials input, HttpServletRequest request) {
-        if (input.password() != null && input.password().getBytes(StandardCharsets.UTF_8).length <= 72) {
-            var found = db.query("SELECT id,username,password_hash FROM tf_student WHERE username=?",
-                (rs, i) -> passwords.matches(input.password(), rs.getString(3))
-                    ? new Student(rs.getLong(1), rs.getString(2)) : null, input.username());
-            if (!found.isEmpty() && found.get(0) != null) {
-                request.getSession().invalidate();
-                request.getSession(true).setAttribute("student", found.get(0));
-                return found.get(0);
-            }
+        if (!DEMO_USER.equals(input.username()) || !DEMO_PASSWORD.equals(input.password())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
+        Student student = demoStudent();
+        request.getSession().invalidate();
+        request.getSession(true).setAttribute("student", student);
+        return student;
+    }
+
+    // 首次登录才创建本地演示账号，保留后续课堂的阅读和作答记录。
+    private Student demoStudent() {
+        String query = "SELECT id,password_hash FROM tf_student WHERE username=?";
+        var rows = db.queryForList(query, DEMO_USER);
+        if (rows.isEmpty()) {
+            try {
+                db.update("INSERT INTO tf_student(username,password_hash) VALUES (?,?)",
+                    DEMO_USER, passwords.encode(DEMO_PASSWORD));
+            } catch (DuplicateKeyException ignored) {
+                // Another tab may have created the same account.
+            }
+            rows = db.queryForList(query, DEMO_USER);
+        }
+        var row = rows.get(0);
+        if (!passwords.matches(DEMO_PASSWORD, (String) row.get("password_hash"))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "演示账号已被占用");
+        }
+        return new Student(((Number) row.get("id")).longValue(), DEMO_USER);
     }
 
     @PostMapping(value = "/auth/logout", consumes = "application/json")

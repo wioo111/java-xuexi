@@ -703,7 +703,7 @@ summary:focus-visible,
   border-top: 1px solid var(--line);
 }
 .row-index .course-open {
-  grid-template-columns: 42px 32px minmax(180px, 1fr) minmax(140px, 1.12fr) 78px 106px 24px;
+  grid-template-columns: 42px 32px minmax(180px, 1fr) minmax(140px, 1.12fr) 24px;
   border-radius: 0;
 }
 .row-index .course-open:hover,
@@ -738,9 +738,9 @@ summary:focus-visible,
   border-radius: 14px;
   box-shadow: var(--surface-shadow);
   grid-template-columns: 42px 1fr auto;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto;
   gap: 11px;
-  grid-template-areas: 'icon id enter' 'info info info' 'code code code' 'count count state';
+  grid-template-areas: 'icon id enter' 'info info info' 'code code code';
 }
 .tile-index .chapter-emblem {
   grid-area: icon;
@@ -794,7 +794,7 @@ summary:focus-visible,
     max-width: 62%;
   }
   .row-index .course-open {
-    grid-template-columns: 42px 32px 1fr 78px 106px 20px;
+    grid-template-columns: 42px 32px 1fr 20px;
   }
   .row-index .chapter-snippet {
     display: none;
@@ -805,8 +805,8 @@ summary:focus-visible,
 }
 @container home (max-width:620px) {
   .row-index .course-open {
-    grid-template-columns: 38px 1fr auto;
-    grid-template-areas: 'icon info info' 'code count state';
+    grid-template-columns: 38px auto 1fr;
+    grid-template-areas: 'icon code info';
     gap: 7px 12px;
     padding: 14px;
   }
@@ -893,6 +893,7 @@ summary:focus-visible,
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  justify-content: flex-start;
   background: linear-gradient(156deg, var(--accent-soft), var(--side));
   color: var(--ink);
 }

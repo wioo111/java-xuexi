@@ -142,7 +142,6 @@ export default function App() {
           <a className="new-learning" href="#home" aria-label="新建学习" onClick={focusGoal}>
             <Sparkles size={18} />
             <span>新建学习</span>
-            <kbd>Ctrl J</kbd>
           </a>
         </div>
         <nav aria-label="学习导航">
@@ -150,7 +149,7 @@ export default function App() {
             <a
               key={id}
               href={'#' + id}
-              title={label}
+
               aria-label={label}
               aria-current={route === id ? 'page' : undefined}
               className={route === id ? 'active' : ''}
@@ -166,7 +165,6 @@ export default function App() {
             <span className="avatar">{session.username[0].toUpperCase()}</span>
             <div>
               <strong>{session.username}</strong>
-              <small>学习者</small>
             </div>
             <button className="icon-button" aria-label="退出登录" onClick={logout}>
               <LogOut size={17} />
@@ -202,17 +200,12 @@ export default function App() {
           </div>
           {route === 'learn' && <div id="lesson-toolbar" />}
           <button
-            title="搜索 · Ctrl K"
             className="topbar-search icon-button"
             aria-label="搜索课程"
             onClick={() => setSearch(true)}
           >
             <Search size={18} />
           </button>
-          <div className="sync-state" role="status">
-            <span className="status-dot" />
-            已同步
-          </div>
         </header>
         <main id="main-content" className="page" tabIndex={-1}>
           <ErrorNotice error={error} />

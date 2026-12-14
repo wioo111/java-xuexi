@@ -25,7 +25,6 @@ export function Tutor({
   const [reply, setReply] = useState<Reply>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const correct = attempts.filter((a) => a.score === 100).length;
   async function ask() {
     setBusy(true);
     setReply(undefined);
@@ -59,14 +58,6 @@ export function Tutor({
           {next ? (
             <div className="mentor-proposal">
               <h3>{attempts[0]?.score === 100 ? '看代码示例' : '再练一道'}</h3>
-              <p>
-                本节已判分 {attempts.length} 次，答对 {correct} 次。
-              </p>
-              <p>
-                {attempts[0]?.score === 100
-                  ? '结合 Java 示例，逐行解释类型约束。'
-                  : '换一个类型，判断这条规则是否仍然成立。'}
-              </p>
               <button
                 className="primary"
                 onClick={() =>
@@ -101,12 +92,7 @@ export function Tutor({
                 </div>
               </div>
             </article>
-          ) : (
-            <div className="mentor-welcome">
-              <h3>关于{lesson.title}，你想问什么？</h3>
-              <p>可以输入问题或 Java 代码。</p>
-            </div>
-          )}
+          ) : null}
         </div>
         {!next && (
           <div className="mentor-dock">
@@ -151,7 +137,6 @@ export function Tutor({
                 maxLength={800}
                 disabled={busy}
                 required
-                placeholder="这一节，你想问什么？"
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />

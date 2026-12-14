@@ -16,14 +16,14 @@ mvn -B -ntp -f backend/pom.xml clean verify
 java -jar backend/target/typeforge-backend-1.0.0.jar
 ```
 
-打开 [本地课堂](http://127.0.0.1:8080/)，选择“注册”。用户名用 3 至 64 个小写英文字母、数字、点、短横线或下划线，首字符为字母或数字。密码至少 12 个字符，UTF-8 编码不超过 72 字节。默认使用 H2 文件库 `.work/group17`。在同一目录重启后，重新登录即可查看已有记录。
+打开 [本地课堂](http://127.0.0.1:8080/)，用固定演示账号登录。用户名和密码均为 `111`。所有使用者共享这份演示记录，仅用于本机课堂展示。默认使用 H2 文件库 `.work/group17`，重启后记录保留。
 
 ## 课堂演示
 
-1. 在学习首页输入 `PECS`，点击“查看学习大纲”，进入 G12，点击“记录已读”。
+1. 在学习首页输入 `PECS`，点击输入框右侧的箭头，查看大纲并进入 G12，点击“记录已读”。
 2. 在练习中给 P12 选 A 并提交。查看 0 分解析，点“请导师分析错因”，询问两个 `List<Object>` 形参为什么不合适。
-3. 打开“下一步”，换一道题验证。P21 选 B 得 100 分。再次查看“下一步”，建议变为看代码示例。
-4. 选择 C12，先填 `extends` 再填 `super`。新账号的进度页应显示已读 1 节、已练 1 节、作答 4 次、答对 2 次。点记录里的章节名可回到题目。
+3. 点击“下一步”，导师建议“再练一道”。在题目下点击“换一道题验证”，P21 选 B 得 100 分。再次点击“下一步”，导师建议“看代码示例”。
+4. 点击“前往代码”，在 C12 中先填 `extends` 提交，再填 `super` 提交。打开“进度”。从空库开始时，应显示已读 1 节、已练 1 节、作答 4 次、答对 2 次。重复演示时，按时间查看最新四条。点记录里的章节名可回到题目。
 
 ## MySQL 和模型配置
 
@@ -40,7 +40,7 @@ $env:TYPEFORGE_DB_URL = 'jdbc:mysql://127.0.0.1:3306/typeforge_g17'
 $env:TYPEFORGE_DB_USER = 'typeforge'
 $env:TYPEFORGE_DB_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'MySQL 密码' -AsSecureString)).Password
 $env:TYPEFORGE_TUTOR_PROVIDER_URL = 'http://127.0.0.1:18182/v1/chat/completions'
-$env:TYPEFORGE_TUTOR_MODEL = 'Qwen3-4B'
+$env:TYPEFORGE_TUTOR_MODEL = 'qwen3-4b-q4'
 java -jar backend/target/typeforge-backend-1.0.0.jar
 ```
 

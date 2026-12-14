@@ -27,7 +27,6 @@ function Sources({ course, lesson }: { course: Course; lesson: Lesson }) {
       <article className="evidence-card">
         <div className="row spread">
           <h3>{lesson.card.title}</h3>
-          <span className="badge">知识版本 {course.revision}</span>
         </div>
         <p className="preserve-text">{lesson.card.body}</p>
         {lesson.card.sources.map((c) => {
@@ -54,9 +53,7 @@ function Samples({ lesson }: { lesson: Lesson }) {
         <article key={x.id} className="evidence-card">
           <h3>{x.title}</h3>
           <CodeBlock source={x.code} compact />
-          <p className="preserve-text">
-            {x.compiles ? '示例输出 ' + x.stdout : '编译未通过，检查示例中的类型约束。'}
-          </p>
+          <p className="preserve-text">{x.compiles ? '示例输出 ' + x.stdout : '编译未通过'}</p>
           <a className="course-source" href={x.sourceUrl} target="_blank" rel="noreferrer">
             资料来源 <ArrowUpRight size={14} />
           </a>
@@ -238,7 +235,7 @@ export function Learning({
                 <Sources course={course} lesson={lesson} />
                 {!!lesson.prerequisites.length && (
                   <div className="prerequisites">
-                    <span>建议先读</span>
+                    <span>先修章节</span>
                     {lesson.prerequisites.map((code) => (
                       <button className="text-button" key={code} onClick={() => openLesson(code)}>
                         {course.lessons.find((l) => l.code === code)?.title}

@@ -122,7 +122,6 @@ export function CodeBlock({
         </span>
         <button
           type="button"
-          title="自动换行"
           aria-label="自动换行"
           aria-pressed={wrap}
           onClick={() => setWrap((v) => !v)}
