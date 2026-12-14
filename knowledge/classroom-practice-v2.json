@@ -330,7 +330,7 @@
     "correctOptionIds": [
       "B"
     ],
-    "explanation": "源端要读出 T，目标端要接收 T。这组形参同时支持 List<Integer> 和 List<Number>。",
+    "explanation": "源端读出 T，目标端接收 T。两个 List<Object> 形参无法接收 List<Integer> 和 List<Number>，泛型不变性使调用在编译阶段就失败。源用 ? extends T，目标用 ? super T。",
     "misconceptions": [
       "PECS_DIRECTION"
     ]

@@ -1,0 +1,12 @@
+{
+  "code": "C12",
+  "conceptCode": "G12",
+  "kind": "COMPLETION",
+  "difficulty": 2,
+  "prompt": "补全一个关键字，让目标列表既能接收 List<Integer>，也能接收 List<Number>，并写入整数 1。\n\nvoid put(List<? ____ Integer> out) {\n    out.add(1);\n}",
+  "options": [],
+  "correctOptionIds": [
+    "super"
+  ],
+  "explanation": "写入端用 ? super Integer。Integer 和 Number 都能接收 Integer 值。若写成 ? extends Integer，实际元素类型无法确定，编译器会拒绝 out.add(1)。"
+}

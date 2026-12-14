@@ -1,1 +1,9 @@
 * text=auto eol=lf
+*.pptx binary
+*.docx binary
+*.pdf binary
+database/V*.sql export-ignore
+database/migrations.lock.json export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+AGENTS.md export-ignore

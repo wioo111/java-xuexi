@@ -4,7 +4,6 @@ import { Syntax } from '../components/Code';
 import { useState } from 'react';
 import { ArrowRight, Braces, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { api } from '../api';
-import { useMutation } from '../hooks';
 import { ErrorNotice, Field } from '../components/ui';
 import type { Session } from '../types';
 
@@ -21,33 +20,20 @@ export function Auth({
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const passwordTooLong = new TextEncoder().encode(password).length > 72;
-  const mutation = useMutation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   async function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    await mutation.run(
-      async () => {
-        if (mode === 'register')
-          await api.request(
-            '/auth/register',
-            'POST',
-            { username, password },
-            { authExpected: false },
-          );
-        const session = await api.request<Session>(
-          '/auth/session',
-          'POST',
-          { username, password },
-          { authExpected: false },
-        );
-        api.resetCsrf();
-        await api.warmCsrf();
-        return session;
-      },
-      (session) => {
-        setPassword('');
-        onSession(session);
-      },
-    );
+    setBusy(true);
+    setError('');
+    try {
+      if (mode === 'register') await api('/auth/register', { username, password });
+      onSession(await api<Session>('/auth/session', { username, password }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <div className="auth-layout">
@@ -67,7 +53,7 @@ export function Auth({
           <p className="auth-lead">
             从一个类型问题开始，读清规则、验证判断，
             <br className="desktop-only" />
-            再把自己的理解写成可以复习的作品。
+            再用一道新题检验自己的理解。
           </p>
           <div className="auth-code" aria-label="Java 泛型示例">
             <div className="code-caption">
@@ -86,33 +72,33 @@ export function Auth({
             <span className="code-foot">先预测，再追溯规则。</span>
           </div>
         </div>
-        <p className="quiet">阅读 · 练习 · 类型实验 · 证据 · 创作</p>
+        <p className="quiet">阅读 · 练习 · 代码 · 课堂导师</p>
       </section>
       <main className="auth-form">
         <div>
           <h2>{mode === 'login' ? '回到你的工作台' : '创建学习账号'}</h2>
-          <p className="muted">你的作答、笔记和作品属于同一个学习空间。</p>
+          <p className="muted">查看你的学习进度、作答和成绩。</p>
           <div className="segments" aria-label="认证方式">
             <button
               type="button"
-              disabled={mutation.busy}
+              disabled={busy}
               aria-pressed={mode === 'login'}
               className={mode === 'login' ? 'selected' : ''}
               onClick={() => {
                 setMode('login');
-                mutation.clearError();
+                setError('');
               }}
             >
               登录
             </button>
             <button
               type="button"
-              disabled={mutation.busy}
+              disabled={busy}
               aria-pressed={mode === 'register'}
               className={mode === 'register' ? 'selected' : ''}
               onClick={() => {
                 setMode('register');
-                mutation.clearError();
+                setError('');
               }}
             >
               注册
@@ -123,7 +109,7 @@ export function Auth({
               {notice}
             </p>
           )}
-          <form onSubmit={submit} aria-busy={mutation.busy}>
+          <form onSubmit={submit} aria-busy={busy}>
             <Field label="用户名" hint="3–64 位小写字母、数字、点、短横线或下划线">
               <input
                 required
@@ -134,12 +120,12 @@ export function Auth({
                 value={username}
                 maxLength={64}
                 onChange={(e) => setUsername(e.target.value)}
-                disabled={mutation.busy}
+                disabled={busy}
               />
             </Field>
             <Field
               label="密码"
-              hint={mode === 'register' ? '至少 12 个字符；UTF-8 编码最多 72 字节。' : undefined}
+              hint={mode === 'register' ? '至少 12 个字符，UTF-8 编码最多 72 字节。' : undefined}
             >
               <div className="password-field">
                 <input
@@ -151,7 +137,7 @@ export function Auth({
                   maxLength={72}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  disabled={mutation.busy}
+                  disabled={busy}
                   aria-invalid={passwordTooLong}
                   onKeyUp={(e) => setCapsLock(e.getModifierState('CapsLock'))}
                   onBlur={() => setCapsLock(false)}
@@ -177,9 +163,9 @@ export function Auth({
                 密码超过 72 字节，请缩短后再提交。
               </p>
             )}
-            <ErrorNotice error={mutation.error} />
-            <button className="primary wide" disabled={mutation.busy || passwordTooLong}>
-              {mutation.busy ? '正在建立会话…' : mode === 'login' ? '进入工作台' : '注册并进入'}
+            <ErrorNotice error={error} />
+            <button className="primary wide" disabled={busy || passwordTooLong}>
+              {busy ? '正在建立会话…' : mode === 'login' ? '进入工作台' : '注册并进入'}
               <ArrowRight size={17} />
             </button>
           </form>

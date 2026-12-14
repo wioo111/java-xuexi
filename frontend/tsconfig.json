@@ -23,8 +23,6 @@
   },
   "include": [
     "src",
-    "vite.config.ts",
-    "tests/**/*.tsx",
-    "vite.live.config.ts"
+    "vite.config.ts"
   ]
 }
